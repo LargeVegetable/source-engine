@@ -77,6 +77,8 @@ In the menus: D-pad or left stick to move, ✕ to select, ○ to go back, L and 
 
 The Options menu covers the usual settings. Two files cover the rest:
 
+- **French:** add `-language french` to `ux0:data/halflife2/commandline.txt` for the Vita menus and setup messages. Use the French Steam files for game text and add `-audiolanguage french` for French voices. English remains the fallback for missing text.
+- **Frame rate:** put `fps_max 30` in `ux0:data/halflife2/hl2/cfg/vita_user.cfg` to cap rendering at 30 fps.
 - **Render resolution:** put `-w 960 -h 544` in `ux0:data/halflife2/commandline.txt`. The Vita's display takes 480×272, 640×368 (the default), 720×408 and 960×544. Higher resolutions cost frame rate in busy scenes.
 - **Console commands and variables:** put them in `ux0:data/halflife2/hl2/cfg/vita_user.cfg`, which runs at every launch. The game rewrites `vita_user_example.cfg` next to it at each launch, listing the useful ones with what they do.
 
@@ -117,7 +119,9 @@ Copy the logs before launching the game again more than four times: only the las
 
 ## Building from source
 
-You need [VitaSDK](https://vitasdk.org) (with `VITASDK` set and its `bin` folder on your `PATH`) and Python 3. The launcher links VitaSDK's SDL2, freetype, libpng, libjpeg, zlib, bzip2, opus, vitashark, SceShaccCgExt, mathneon and kubridge stubs; install any that are missing with vdpm.
+You need [VitaSDK](https://vitasdk.org) (with `VITASDK` set and its `bin` folder on your `PATH`) and Python 3. The launcher links VitaSDK's **sdl2_vitagl**, freetype, libpng, libjpeg, zlib, bzip2, opus, vitashark, SceShaccCgExt, mathneon and kubridge stubs; install any that are missing with vdpm.
+
+The launcher relies on SDL calling `vglInitExtended` so it can reserve 88 MiB of system RAM for the engine. The generic SDL2 package and backends that call `vglInitWithCustomThreshold` skip this hook. One working combination is the [October 15 hard-float SDK](https://github.com/vitasdk/autobuilds/releases/tag/sdk-snapshot-20261015.850.1) with [sdl2_vitagl 2.32.8-1 and vitaShaRK 1.7](https://github.com/vitasdk/vitasdk-autobuild/releases/tag/packages-snapshot-20261024.62.1).
 
 1. **vitaGL:** check out [the port's vitaGL fork](https://github.com/LargeVegetable/vitaGL/tree/hl2-vita) (branch `hl2-vita`) next to this repository, as `../vitaGL`, and build it with `sh build-hl2.sh`. The launcher links `../vitaGL/libvitaGL.a` when it's there and falls back to VitaSDK's copy otherwise. VitaSDK's copy is built without error logging and without the options the port needs.
 2. **Engine modules:** from this repository, on the `vita` branch with submodules checked out (`git submodule update --init`):
