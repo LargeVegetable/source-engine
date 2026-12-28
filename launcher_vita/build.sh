@@ -15,6 +15,14 @@ set -e
 : "${VITASDK:?set VITASDK to the VitaSDK install}"
 export PATH="$VITASDK/bin:$PATH"
 
+# SDL must enter the launcher's --wrap=vglInitExtended hook. Older
+# backends can otherwise leave too little RAM for the engine modules.
+SDL_LIB=$(arm-vita-eabi-g++ -print-file-name=libSDL2.a)
+if ! arm-vita-eabi-nm -u "$SDL_LIB" 2>/dev/null | grep -Eq '[[:space:]]U[[:space:]]+vglInitExtended[[:space:]]*$'; then
+	echo "SDL2 must call vglInitExtended. Install VitaSDK's sdl2_vitagl (tested with 2.32.8-1)." >&2
+	exit 1
+fi
+
 SRC=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$SRC/.." && pwd)
 BUILD=$(cd "$ROOT/${1:-build-vita}" && pwd)

@@ -117,7 +117,9 @@ Copy the logs before launching the game again more than four times: only the las
 
 ## Building from source
 
-You need [VitaSDK](https://vitasdk.org) (with `VITASDK` set and its `bin` folder on your `PATH`) and Python 3. The launcher links VitaSDK's SDL2, freetype, libpng, libjpeg, zlib, bzip2, opus, vitashark, SceShaccCgExt, mathneon and kubridge stubs; install any that are missing with vdpm.
+You need [VitaSDK](https://vitasdk.org) (with `VITASDK` set and its `bin` folder on your `PATH`) and Python 3. The launcher links VitaSDK's **sdl2_vitagl**, freetype, libpng, libjpeg, zlib, bzip2, opus, vitashark, SceShaccCgExt, mathneon and kubridge stubs; install any that are missing with vdpm.
+
+The launcher relies on SDL calling `vglInitExtended` so it can reserve 88 MiB of system RAM for the engine. The generic SDL2 package and backends that call `vglInitWithCustomThreshold` skip this hook. One working combination is the [October 15 hard-float SDK](https://github.com/vitasdk/autobuilds/releases/tag/sdk-snapshot-20261015.850.1) with [sdl2_vitagl 2.32.8-1 and vitaShaRK 1.7](https://github.com/vitasdk/vitasdk-autobuild/releases/tag/packages-snapshot-20261024.62.1).
 
 1. **vitaGL:** check out [the port's vitaGL fork](https://github.com/LargeVegetable/vitaGL/tree/hl2-vita) (branch `hl2-vita`) next to this repository, as `../vitaGL`, and build it with `sh build-hl2.sh`. The launcher links `../vitaGL/libvitaGL.a` when it's there and falls back to VitaSDK's copy otherwise. VitaSDK's copy is built without error logging and without the options the port needs.
 2. **Engine modules:** from this repository, on the `vita` branch with submodules checked out (`git submodule update --init`):
