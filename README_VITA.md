@@ -77,6 +77,8 @@ In the menus: D-pad or left stick to move, ✕ to select, ○ to go back, L and 
 
 The Options menu covers the usual settings. Two files cover the rest:
 
+- **French:** add `-language french` to `ux0:data/halflife2/commandline.txt` for the Vita menus and setup messages. Use the French Steam files for game text and add `-audiolanguage french` for French voices. English remains the fallback for missing text.
+- **Frame rate:** put `fps_max 30` in `ux0:data/halflife2/hl2/cfg/vita_user.cfg` to cap rendering at 30 fps.
 - **Render resolution:** put `-w 960 -h 544` in `ux0:data/halflife2/commandline.txt`. The Vita's display takes 480×272, 640×368 (the default), 720×408 and 960×544. Higher resolutions cost frame rate in busy scenes.
 - **Console commands and variables:** put them in `ux0:data/halflife2/hl2/cfg/vita_user.cfg`, which runs at every launch. The game rewrites `vita_user_example.cfg` next to it at each launch, listing the useful ones with what they do.
 

@@ -259,6 +259,14 @@ bool CLocalizedStringTable::AddFile( const char *szFileName, const char *pPathID
 			bValid = true;
 		}
 
+#ifdef PLATFORM_VITA
+		// The Vita launcher has no Steam registry. Keep English as the fallback.
+		if ( !Q_stricmp( CommandLine()->ParmValue( "-language", "english" ), "french" ) )
+		{
+			Q_strncpy( language, "french", sizeof( language ) );
+			bValid = true;
+		}
+#endif
 		// LOAD THE LOCALIZED FILE IF IT'S NOT ENGLISH
 		// append the language
 		if ( bValid )

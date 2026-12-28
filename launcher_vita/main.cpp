@@ -14,6 +14,7 @@
 #include <locale.h>
 #include <malloc.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 #include <pthread.h>
 #include <dlfcn.h>
@@ -444,6 +445,8 @@ struct EngineArgs
 	int result;
 };
 
+static bool s_bFrench = false;
+
 // Setup problems, shown as a system message dialog with the fix (the user
 // otherwise only saw the game close), then the game exits. The dialog needs
 // vitaGL running to draw frames, which it can without the shader compiler
@@ -827,7 +830,9 @@ static void *EngineThread( void *param )
 
 	LauncherMain_t launcherMain = (LauncherMain_t)dlsym( launcher, "LauncherMain" );
 	if ( !launcherMain )
-		FatalError( "liblauncher.so has no LauncherMain" );
+		FatalError( s_bFrench ?
+			"LauncherMain absent de liblauncher.so" :
+			"liblauncher.so has no LauncherMain" );
 
 	so_trace( "calling LauncherMain" );
 	args->result = launcherMain( args->argc, args->argv );
@@ -897,12 +902,27 @@ int main( int argc, char **argv )
 	// stdout can't be redirected to a file on Vita, so plain printf output
 	// is lost.
 
+	// Read the language before displaying any setup errors. The game and
+	// shared content paths still precede the extra arguments in argv.
+	EngineArgs extra = {};
+	ReadExtraArgs( &extra );
+	for ( int i = 0; i + 1 < extra.argc; ++i )
+	{
+		if ( !strcmp( extra.argv[i], "-language" ) )
+		{
+			s_bFrench = !strcasecmp( extra.argv[i + 1], "french" );
+			break;
+		}
+	}
+
 	// kubridge is a kernel plugin the user installs; without it modules
 	// can't be mapped executable. Its imports can't be checked for NULL:
 	// unresolved Vita import stubs are real functions that jump to 0.
 	int searchBuf[2];
 	if ( _vshKernelSearchModuleByName( "kubridge", searchBuf ) < 0 )
-		FatalError( "kubridge is not loaded.\n\nCopy kubridge.skprx (v0.3.1_hotfix or later) to ur0:tai/, add ur0:tai/kubridge.skprx under *KERNEL in your taiHEN config.txt, and reboot.\n\nSee INSTALL_VITA.md, step 1." );
+		FatalError( s_bFrench ?
+			"kubridge est inactif.\n\nCopiez kubridge.skprx (v0.3.1_hotfix ou +) dans ur0:tai/. Ajoutez ur0:tai/kubridge.skprx sous *KERNEL dans config.txt de taiHEN et redémarrez.\n\nINSTALL_VITA.md, étape 1." :
+			"kubridge is not loaded.\n\nCopy kubridge.skprx (v0.3.1_hotfix or later) to ur0:tai/, add ur0:tai/kubridge.skprx under *KERNEL in your taiHEN config.txt, and reboot.\n\nSee INSTALL_VITA.md, step 1." );
 	so_trace( "kubridge found" );
 
 	// vitaGL compiles shaders at runtime with Sony's compiler module, which
@@ -911,7 +931,9 @@ int main( int argc, char **argv )
 	SceIoStat st;
 	if ( sceIoGetstat( "ur0:data/libshacccg.suprx", &st ) < 0 &&
 		 sceIoGetstat( "ur0:data/external/libshacccg.suprx", &st ) < 0 )
-		FatalError( "The shader compiler (libshacccg.suprx) is missing.\n\nExtract it from your Vita with ShaRKBR33D: it goes to ur0:data/.\n\nSee INSTALL_VITA.md, step 2." );
+		FatalError( s_bFrench ?
+			"Compilateur de shaders absent.\n\nAvec ShaRKBR33D, extrayez libshacccg.suprx vers ur0:data/.\n\nINSTALL_VITA.md, étape 2." :
+			"The shader compiler (libshacccg.suprx) is missing.\n\nExtract it from your Vita with ShaRKBR33D: it goes to ur0:data/.\n\nSee INSTALL_VITA.md, step 2." );
 	so_trace( "libshacccg.suprx found" );
 	TraceFreeMemory( "at startup" );
 
@@ -952,11 +974,17 @@ int main( int argc, char **argv )
 			"The Half-Life 2 files in ux0:data/halflife2/ are from its 20th anniversary update, which this port can't run.\n\nIn Steam, switch Half-Life 2 to the beta \"steam_legacy - Pre-20th Anniversary Build\", then copy the hl2 folder again." );
 #else
 	if ( chdir( VITA_BASE_DIR ) != 0 || sceIoGetstat( VITA_BASE_DIR "/hl2/gameinfo.txt", &stGame ) < 0 )
-		FatalError( "Half-Life 2's game files weren't found.\n\nCopy the hl2 and platform folders from your Steam copy of Half-Life 2 to ux0:data/halflife2/ (you need ux0:data/halflife2/hl2/gameinfo.txt).\n\nSee INSTALL_VITA.md, step 4." );
+		FatalError( s_bFrench ?
+			"Fichiers de Half-Life 2 introuvables.\n\nCopiez hl2 et platform de Steam dans ux0:data/halflife2/. Vérifiez la présence de hl2/gameinfo.txt.\n\nINSTALL_VITA.md, étape 4." :
+			"Half-Life 2's game files weren't found.\n\nCopy the hl2 and platform folders from your Steam copy of Half-Life 2 to ux0:data/halflife2/ (you need ux0:data/halflife2/hl2/gameinfo.txt).\n\nSee INSTALL_VITA.md, step 4." );
 	if ( sceIoGetstat( VITA_BASE_DIR "/platform", &stPlatform ) < 0 )
-		FatalError( "The platform folder is missing.\n\nCopy the platform folder from your Steam copy of Half-Life 2 to ux0:data/halflife2/, next to hl2.\n\nSee INSTALL_VITA.md, step 4." );
+		FatalError( s_bFrench ?
+			"Dossier platform absent.\n\nCopiez le dossier platform de Half-Life 2 depuis Steam dans ux0:data/halflife2/, à côté de hl2.\n\nINSTALL_VITA.md, étape 4." :
+			"The platform folder is missing.\n\nCopy the platform folder from your Steam copy of Half-Life 2 to ux0:data/halflife2/, next to hl2.\n\nSee INSTALL_VITA.md, step 4." );
 	if ( IsAnniversaryGameData() )
-		FatalError( "These game files are from Half-Life 2's 20th anniversary update, which this port can't run.\n\nIn Steam, switch Half-Life 2 to the beta \"steam_legacy - Pre-20th Anniversary Build\", then copy the hl2 folder again.\n\nSee INSTALL_VITA.md, step 3." );
+		FatalError( s_bFrench ?
+			"Version du 20e anniversaire incompatible.\n\nDans Steam, choisissez la bêta steam_legacy de Half-Life 2, puis recopiez le dossier hl2.\n\nINSTALL_VITA.md, étape 3." :
+			"These game files are from Half-Life 2's 20th anniversary update, which this port can't run.\n\nIn Steam, switch Half-Life 2 to the beta \"steam_legacy - Pre-20th Anniversary Build\", then copy the hl2 folder again.\n\nSee INSTALL_VITA.md, step 3." );
 #endif
 	WriteDefaultUserConfig();
 
@@ -973,7 +1001,8 @@ int main( int argc, char **argv )
 		s_Args.argv[s_Args.argc++] = (char *)VITA_SHARED_DIR;
 	}
 #endif
-	ReadExtraArgs( &s_Args );
+	for ( int i = 0; i < extra.argc && s_Args.argc < VITA_MAX_ARGS - 1; ++i )
+		s_Args.argv[s_Args.argc++] = extra.argv[i];
 	for ( int i = 1; i < s_Args.argc; i++ )
 		if ( !strcmp( s_Args.argv[i], "-vitadebug" ) )
 			s_bVitaDebug = true;
@@ -1082,7 +1111,9 @@ int main( int argc, char **argv )
 
 	pthread_t thread;
 	if ( pthread_create( &thread, &attr, EngineThread, &s_Args ) != 0 )
-		FatalError( "The game couldn't start (no engine thread).\n\nRestart the Vita and try again. If it keeps happening, report it with ux0:data/" VITA_FILE_PREFIX "_vita_boot.txt." );
+		FatalError( s_bFrench ?
+			"Échec du lancement.\n\nRedémarrez la Vita. Si le problème persiste, joignez ce fichier au rapport :\nux0:data/" VITA_FILE_PREFIX "_vita_boot.txt." :
+			"The game couldn't start (no engine thread).\n\nRestart the Vita and try again. If it keeps happening, report it with ux0:data/" VITA_FILE_PREFIX "_vita_boot.txt." );
 
 	// Keep the screen on and the system awake while the engine runs: without
 	// input the Vita dims and turns off the OLED after a few minutes, and

@@ -24,6 +24,7 @@
 #include <dlfcn.h>
 #include "bitmap/tgaloader.h"
 #include "filesystem.h"
+#include "tier0/icommandline.h"
 #include "tier1/convar.h"
 #include "tier1/strtools.h"
 #include "tier1/utlstring.h"
@@ -88,6 +89,132 @@ HFont VitaMenu_ItemFont()
 	return VitaFont( VITA_FONT_ITEM );
 }
 
+bool VitaMenu_French()
+{
+	static const bool french = !V_stricmp( CommandLine()->ParmValue( "-language", "english" ), "french" );
+	return french;
+}
+
+// The port owns these strings. Game resource tokens still go through VGUI.
+static const char *VitaText( const char *english )
+{
+	if ( !VitaMenu_French() || *english == '#' )
+		return english;
+
+	static const struct { const char *english, *french; } labels[] =
+	{
+		{ "75 (default)", "75 (déf.)" },
+		{ "A new save of your current game", "Nouvelle sauvegarde" },
+		{ "All", "Tous" },
+		{ "All shaders are prepared.", "Compilation terminée." },
+		{ "Alt fire", "Tir bis" },
+		{ "Any of them can then be started from here.", "Tous les chapitres seront jouables." },
+		{ "Applies at the next load", "Au prochain chargement" },
+		{ "Autosave", "Auto" },
+		{ "Back", "Retour" },
+		{ "Blue portal", "Portail bleu" },
+		{ "CONTROLS", "TOUCHES" },
+		{ "Cancel", "Annuler" },
+		{ "Captions", "Sons inclus" },
+		{ "Change", "Modifier" },
+		{ "Continue", "Reprendre" },
+		{ "Cross & circle", "Croix et rond" },
+		{ "Crosshair", "Viseur" },
+		{ "Crouch", "Se baisser" },
+		{ "Delete", "Effacer" },
+		{ "Delete this save?", "Effacer la partie ?" },
+		{ "Difficulty", "Difficulté" },
+		{ "Distant props", "Objets au loin" },
+		{ "Down", "Bas" },
+		{ "Easy", "Facile" },
+		{ "Facial animation", "Visages" },
+		{ "Far", "Loin" },
+		{ "Fewer", "Moins" },
+		{ "Field of view", "Champ visuel" },
+		{ "Finding the game's materials...", "Recherche des matériaux…" },
+		{ "Fire", "Tir" },
+		{ "Fire smoke", "Fumée" },
+		{ "Flashlight", "Lampe" },
+		{ "GAME", "JEU" },
+		{ "Gravity gun", "Antigravité" },
+		{ "Gyro aiming", "Visée gyro" },
+		{ "Gyro sensitivity", "Sensibilité gyro" },
+		{ "HUD size", "Taille HUD" },
+		{ "Hard", "Difficile" },
+		{ "Hold to stop", "Maintenir pour arrêter" },
+		{ "Invert look", "Inverser Y" },
+		{ "Jump", "Saut" },
+		{ "LOAD GAME", "CHARGER" },
+		{ "Large", "Grand" },
+		{ "Larger", "Maxi" },
+		{ "Last weapon", "Dernière arme" },
+		{ "Left", "G." },
+		{ "Load", "Charger" },
+		{ "Locked", "Bloqué" },
+		{ "Look acceleration", "Accélération" },
+		{ "Look sensitivity", "Sensibilité" },
+		{ "Low", "Bas" },
+		{ "Materials", "Matériaux" },
+		{ "Medium", "Moyen" },
+		{ "Music", "Musique" },
+		{ "NEW GAME", "NOUVELLE PARTIE" },
+		{ "Near", "Près" },
+		{ "New save", "Nouvelle" },
+		{ "Next weapon", "Arme suiv." },
+		{ "No", "Non" },
+		{ "No picture", "Sans image" },
+		{ "No saved games", "Aucune partie" },
+		{ "Not available in this build.", "Option indisponible." },
+		{ "Off", "Non" },
+		{ "On", "Oui" },
+		{ "Orange portal", "Portail orange" },
+		{ "Overwrite this save?", "Écraser la partie ?" },
+		{ "PREPARE SHADERS", "PRÉPARER LES SHADERS" },
+		{ "Prepare again", "Recompiler" },
+		{ "Preparing shaders. Keep the Vita plugged in.", "Compilation en cours. Laissez la Vita branchée." },
+		{ "Press a button or tap the screen...", "Appuyez ou touchez l’écran…" },
+		{ "Previous weapon", "Arme préc." },
+		{ "Progress since your last save will be lost.", "Tout progrès non sauvé sera perdu." },
+		{ "Progress so far: Materials", "Matériaux traités" },
+		{ "QUIT", "QUITTER" },
+		{ "Quick load", "Charg. rapide" },
+		{ "Quick save", "Sauv. rapide" },
+		{ "Quicksave", "Rapide" },
+		{ "Quit Half-Life 2", "Quitter le jeu" },
+		{ "Quit Portal", "Quitter" },
+		{ "REAR", "ARR." },
+		{ "Reload", "Recharger" },
+		{ "Restore default controls", "Touches par défaut" },
+		{ "Restore the default controls?", "Réinitialiser les touches ?" },
+		{ "Return to the main menu", "Menu principal" },
+		{ "Right", "D." },
+		{ "SAVE GAME", "SAUVEGARDER" },
+		{ "SCREEN", "ÉCRAN" },
+		{ "Save", "Sauver" },
+		{ "Select", "Valider" },
+		{ "Show FPS", "Voir IPS" },
+		{ "Sprint", "Course" },
+		{ "Start", "Lancer" },
+		{ "Start a new game?", "Nouvelle partie ?" },
+		{ "Start over", "Relancer" },
+		{ "Stopped. Progress is kept: choose Continue to carry on.", "Arrêt enregistré. Choisissez Reprendre." },
+		{ "Subtitles", "Sous-titres" },
+		{ "Tab", "Onglet" },
+		{ "Texture detail", "Textures" },
+		{ "Unlock all", "Tout ouvrir" },
+		{ "Unlock all chapters?", "Tout ouvrir ?" },
+		{ "Up", "Haut" },
+		{ "Use", "Action" },
+		{ "VIDEO", "VIDÉO" },
+		{ "Vehicle controls", "Conduite" },
+		{ "Yes", "Oui" },
+	};
+	for ( const auto &label : labels )
+		if ( !V_strcmp( english, label.english ) )
+			return label.french;
+	return english;
+}
+
 // "#Token" strings are localized, others converted from UTF-8
 static void VitaLocalize( const char *pszText, wchar_t *pOut, int nOutBytes )
 {
@@ -103,22 +230,36 @@ static void VitaLocalize( const char *pszText, wchar_t *pOut, int nOutBytes )
 	g_pVGuiLocalize->ConvertANSIToUnicode( pszText, pOut, nOutBytes );
 }
 
+// Keep fixed labels inside the space used by their English equivalents.
+// Wrapped paragraphs are translated before line breaking.
+static int VitaMeasure( HFont font, const char *text, wchar_t (&wsz)[256], int &natural )
+{
+	const char *translated = VitaText( text );
+	VitaLocalize( translated, wsz, sizeof( wsz ) );
+	int tall;
+	surface()->GetTextSize( font, wsz, natural, tall );
+	if ( translated == text )
+		return natural;
+	wchar_t original[256];
+	VitaLocalize( text, original, sizeof( original ) );
+	int limit;
+	surface()->GetTextSize( font, original, limit, tall );
+	return MIN( limit, natural );
+}
+
 static int VitaTextWide( HFont font, const char *pszText )
 {
 	wchar_t wsz[256];
-	VitaLocalize( pszText, wsz, sizeof( wsz ) );
-	int wide, tall;
-	surface()->GetTextSize( font, wsz, wide, tall );
-	return wide;
+	int natural;
+	return VitaMeasure( font, pszText, wsz, natural );
 }
 
 // nAlign: -1 left, 0 centred, 1 right of x. Returns the text width
 static int VitaDrawText( HFont font, int x, int y, const char *pszText, Color color, int nAlign = -1 )
 {
 	wchar_t wsz[256];
-	VitaLocalize( pszText, wsz, sizeof( wsz ) );
-	int wide, tall;
-	surface()->GetTextSize( font, wsz, wide, tall );
+	int natural;
+	const int wide = VitaMeasure( font, pszText, wsz, natural );
 	if ( nAlign == 0 )
 		x -= wide / 2;
 	else if ( nAlign > 0 )
@@ -126,7 +267,29 @@ static int VitaDrawText( HFont font, int x, int y, const char *pszText, Color co
 	surface()->DrawSetTextFont( font );
 	surface()->DrawSetTextColor( color );
 	surface()->DrawSetTextPos( x, y );
-	surface()->DrawPrintText( wsz, V_wcslen( wsz ) );
+	if ( wide == natural )
+	{
+		surface()->DrawPrintText( wsz, V_wcslen( wsz ) );
+		return wide;
+	}
+
+	const float scale = (float)wide / natural;
+	int advance = 0;
+	for ( const wchar_t *c = wsz; *c; ++c )
+	{
+		surface()->DrawSetTextPos( x + (int)( advance * scale + 0.5f ), y );
+		CharRenderInfo glyph = {};
+		glyph.drawType = FONT_DRAW_DEFAULT;
+		if ( *c != L' ' && surface()->DrawGetUnicodeCharRenderInfo( *c, glyph ) )
+		{
+			float &left = glyph.verts[0].m_Position.x;
+			left += glyph.abcA * ( scale - 1.0f );
+			glyph.verts[1].m_Position.x = left + glyph.abcB * scale;
+			surface()->DrawRenderCharFromInfo( glyph );
+		}
+		advance += surface()->GetCharacterWidth( font, *c );
+	}
+	surface()->DrawFlushText();
 	return wide;
 }
 
@@ -816,7 +979,7 @@ static bool VitaParseSave( const char *pszFileName, const char *pszShortName, Sa
 	save.iTimestamp = (unsigned int)fileTime;
 	struct tm *pTime = localtime( &fileTime );
 	if ( pTime )
-		strftime( save.szFileTime, sizeof( save.szFileTime ), "%b %d  %H:%M", pTime );
+		strftime( save.szFileTime, sizeof( save.szFileTime ), ( VitaMenu_French() ? "%d/%m  %H:%M" : "%b %d  %H:%M" ), pTime );
 	return true;
 }
 
@@ -1043,7 +1206,7 @@ protected:
 		if ( pSave->szElapsedTime[0] )
 		{
 			char szPlayed[64];
-			V_snprintf( szPlayed, sizeof( szPlayed ), "Played %s", pSave->szElapsedTime );
+			V_snprintf( szPlayed, sizeof( szPlayed ), ( VitaMenu_French() ? "Durée %s" : "Played %s" ), pSave->szElapsedTime );
 			VitaDrawText( small, x, ty, szPlayed, Color( 200, 200, 200, 255 ) );
 		}
 	}
@@ -1150,7 +1313,7 @@ protected:
 			V_snprintf( szToken, sizeof( szToken ), "#%s_Chapter%s_Title", COM_GetModDirectory(), m_Chapters[i].m_szId );
 			row.m_Label = szToken;
 			char szValue[32];
-			V_snprintf( szValue, sizeof( szValue ), "Chapter %s", m_Chapters[i].m_szId );
+			V_snprintf( szValue, sizeof( szValue ), ( VitaMenu_French() ? "Chap. %s" : "Chapter %s" ), m_Chapters[i].m_szId );
 			row.m_Value = szValue;
 			row.m_bEnabled = ( i + 1 ) <= nUnlocked;
 			if ( !row.m_bEnabled )
@@ -1253,7 +1416,7 @@ protected:
 		if ( !m_bDifficulty )
 			return;
 		char szSkill[64];
-		V_snprintf( szSkill, sizeof( szSkill ), "Difficulty: %s", s_pszVitaSkills[m_nSkill - 1] );
+		V_snprintf( szSkill, sizeof( szSkill ), ( VitaMenu_French() ? "Difficulté : %s" : "Difficulty: %s" ), VitaText( s_pszVitaSkills[m_nSkill - 1] ) );
 		VitaDrawText( VitaFont( VITA_FONT_SMALL ), x, y + dt + VS( 14 ) + surface()->GetFontTall( item ), szSkill, Color( 200, 200, 200, 255 ) );
 	}
 
@@ -1613,7 +1776,7 @@ protected:
 			}
 			row.m_nGlyph = VitaButtonGlyph( first );
 			char szValue[32];
-			V_snprintf( szValue, sizeof( szValue ), nFound > 1 ? "%s +%d" : "%s", VitaButtonSuffix( first ), nFound - 1 );
+			V_snprintf( szValue, sizeof( szValue ), nFound > 1 ? "%s +%d" : "%s", VitaText( VitaButtonSuffix( first ) ), nFound - 1 );
 			row.m_Value = szValue;
 			break;
 		}
@@ -2103,7 +2266,7 @@ static int VitaDrawWrapped( HFont font, int x, int y, int wide, const char *pszT
 	int nLines = 0;
 	char szLine[256];
 	int nLine = 0;
-	const char *p = pszText;
+	const char *p = VitaText( pszText );
 	while ( *p )
 	{
 		// the next word, with the space before it
@@ -2323,7 +2486,7 @@ protected:
 
 		if ( GameUI().IsInLevel() )
 		{
-			VitaDrawWrapped( item, x, y, wide, "Return to the main menu first: shaders are prepared from there, with no game running.", text );
+			VitaDrawWrapped( item, x, y, wide, ( VitaMenu_French() ? "Revenez au menu principal pour compiler les shaders hors partie." : "Return to the main menu first: shaders are prepared from there, with no game running." ), text );
 			return;
 		}
 		if ( !VitaPrepareFn() )
@@ -2336,13 +2499,23 @@ protected:
 		{
 			// before starting: what it does, how long it takes
 			y += VitaDrawWrapped( small, x, y, wide,
+				VitaMenu_French() ?
+				"Le jeu compile les shaders à l’avance pour éviter les pauses "
+				"à chaque nouvel effet ou lieu." :
 				"Compiles every shader the game's materials can use, ahead of time, so the game no longer pauses the "
 				"first time an effect or area appears.", text ) + VS( 6 );
 			y += VitaDrawWrapped( small, x, y, wide,
+				VitaMenu_French() ?
+				"Comptez 20 min la première fois, puis quelques minutes. Laissez la Vita branchée "
+				"sur cet écran. La compilation continue même si l’écran s’éteint. "
+				"Appuyez sur une flèche pour vérifier." :
 				"This takes about 20 minutes the first time, and a few minutes if run again. Keep the Vita plugged in "
 				"and leave the game on this screen. The screen may dim or turn off to save power while the work "
 				"carries on: press a direction button to check on it.", accent ) + VS( 6 );
 			y += VitaDrawWrapped( small, x, y, wide,
+				VitaMenu_French() ?
+				"Pour arrêter, maintenez Rond quelques secondes. Le jeu garde votre progression. "
+				"Choisissez Reprendre pour continuer. Le temps restant s’affiche après quelques minutes." :
 				"To stop, hold the circle button until it responds (it can take a few seconds). Everything finished is "
 				"kept, and Continue picks up from there. An estimate of the time left appears after a few minutes.", text ) + VS( 10 );
 			if ( m_Status.bSavedComplete )
@@ -2377,9 +2550,9 @@ protected:
 
 		char szLine[160];
 		if ( m_Status.nShadersFailed )
-			V_snprintf( szLine, sizeof( szLine ), "Shaders done this run: %d (%d failed)", m_Status.nShadersCreated, m_Status.nShadersFailed );
+			V_snprintf( szLine, sizeof( szLine ), ( VitaMenu_French() ? "Shaders %d (%d échecs)" : "Shaders done this run: %d (%d failed)" ), m_Status.nShadersCreated, m_Status.nShadersFailed );
 		else
-			V_snprintf( szLine, sizeof( szLine ), "Shaders done this run: %d", m_Status.nShadersCreated );
+			V_snprintf( szLine, sizeof( szLine ), ( VitaMenu_French() ? "Shaders compilés %d" : "Shaders done this run: %d" ), m_Status.nShadersCreated );
 		VitaDrawText( small, x, y, szLine, text );
 		y += surface()->GetFontTall( small ) + VS( 4 );
 
@@ -2394,13 +2567,13 @@ protected:
 				if ( flRate > 0.0 )
 				{
 					VitaFormatMinutes( szLeft, sizeof( szLeft ), ( m_Status.nMaterialsTotal - m_Status.nMaterialsDone ) / flRate );
-					V_snprintf( szLine, sizeof( szLine ), "Time: %s so far, about %s left", szElapsed, szLeft );
+					V_snprintf( szLine, sizeof( szLine ), ( VitaMenu_French() ? "Durée %s, reste env. %s" : "Time: %s so far, about %s left" ), szElapsed, szLeft );
 				}
 				else
-					V_snprintf( szLine, sizeof( szLine ), "Time: %s so far, estimating what's left...", szElapsed );
+					V_snprintf( szLine, sizeof( szLine ), ( VitaMenu_French() ? "Durée %s, estimation en cours…" : "Time: %s so far, estimating what's left..." ), szElapsed );
 			}
 			else
-				V_snprintf( szLine, sizeof( szLine ), "Time: %s", szElapsed );
+				V_snprintf( szLine, sizeof( szLine ), ( VitaMenu_French() ? "Durée %s" : "Time: %s" ), szElapsed );
 			VitaDrawText( small, x, y, szLine, text );
 			y += surface()->GetFontTall( small ) + VS( 4 );
 		}
@@ -2427,11 +2600,14 @@ protected:
 		HFont item = VitaFont( VITA_FONT_ITEM );
 		if ( !nSkipped && m_Status.nState == VITA_PREPARE_DONE )
 			return VitaDrawWrapped( VitaFont( VITA_FONT_SMALL ), x, y, wide,
-				"All shaders are prepared. Restart the game before playing: preparing used memory the game needs.", Color( 255, 176, 0, 255 ) );
+				( VitaMenu_French() ? "Compilation terminée. Relancez le jeu pour libérer la mémoire utilisée." : "All shaders are prepared. Restart the game before playing: preparing used memory the game needs." ), Color( 255, 176, 0, 255 ) );
 		if ( !nSkipped )
 			return VitaDrawWrapped( item, x, y, wide, "All shaders are prepared.", Color( 255, 176, 0, 255 ) );
 		char szText[200];
-		V_snprintf( szText, sizeof( szText ), "Done, but %d material%s skipped: the game closed while preparing %s. "
+		if ( VitaMenu_French() )
+			V_snprintf( szText, sizeof( szText ), "Jeu interrompu. Matériaux ignorés : %d. Relancez la compilation.", nSkipped );
+		else
+			V_snprintf( szText, sizeof( szText ), "Done, but %d material%s skipped: the game closed while preparing %s. "
 			"Prepare again to include %s.", nSkipped, nSkipped == 1 ? " was" : "s were", nSkipped == 1 ? "it" : "them", nSkipped == 1 ? "it" : "them" );
 		return VitaDrawWrapped( VitaFont( VITA_FONT_SMALL ), x, y, wide, szText, Color( 255, 176, 0, 255 ) );
 	}
@@ -2453,7 +2629,7 @@ protected:
 		PaintBar( x, y, wide, flFraction );
 		y += VS( 14 ) + VS( 6 );
 		char szTicker[128];
-		V_snprintf( szTicker, sizeof( szTicker ), "%s: (%d/%d Complete)  %d%%", pszLabel, nDone, nTotal, (int)( flFraction * 100.0f ) );
+		V_snprintf( szTicker, sizeof( szTicker ), ( VitaMenu_French() ? "%s (%d/%d)  %d%%" : "%s: (%d/%d Complete)  %d%%" ), VitaText( pszLabel ), nDone, nTotal, (int)( flFraction * 100.0f ) );
 		VitaDrawText( item, x, y, szTicker, Color( 255, 255, 255, 255 ) );
 		return y + surface()->GetFontTall( item ) + VS( 6 );
 	}

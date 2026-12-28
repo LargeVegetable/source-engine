@@ -1688,7 +1688,7 @@ CGameMenu *CBasePanel::RecursiveLoadGameMenu(KeyValues *datafile)
 		if ( cmd && !Q_stricmp( cmd, "Quit" ) )
 		{
 			KeyValues *pFlags = new KeyValues( "VitaPrepareShaders", "notsingle", 1 );
-			menu->AddMenuItem( "VitaPrepareShaders", "PREPARE SHADERS", "VitaPrepareShaders", this, pFlags );
+			menu->AddMenuItem( "VitaPrepareShaders", VitaMenu_French() ? "SHADERS" : "PREPARE SHADERS", "VitaPrepareShaders", this, pFlags );
 			pFlags->deleteThis();
 		}
 #endif
